@@ -1,0 +1,17 @@
+name: PR control metadata
+on:
+  pull_request_target:
+    types: [opened, synchronize]
+permissions:
+  contents: read
+jobs:
+  control:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record control metadata
+        shell: python
+        run: |
+          import json, os
+          e=json.load(open(os.environ["GITHUB_EVENT_PATH"]))
+          p=e["pull_request"]
+          print("OWNED_CONTROL_METADATA="+json.dumps({"action":e["action"],"sender":e["sender"]["login"],"author":p["user"]["login"],"auto_merge":p.get("auto_merge") is not None,"number":p["number"],"head_sha":p["head"]["sha"]},sort_keys=True))
